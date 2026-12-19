@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLB True Value: Old Head vs. Computer Nerd Ball</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge" id="season-badge">REAL 2026 MLB + STATCAST DATA</div>
+      <h1>
+        <span class="old-accent">Old People Way of Ball</span>
+        <span class="vs-pill">VS</span>
+        <span class="nerd-accent">Computer Nerd Ball</span>
+      </h1>
+      <p class="hero-sub">
+        Back-of-the-baseball-card stats (AVG, RBI, HR, Wins, ERA, Saves) vs. Sabermetrics &amp; Statcast
+        (xwOBA, Barrel%, ISO, BB%, FIP, xERA, K-BB%). Drag the philosophy slider to re-rank every MLB player live.
+      </p>
+
+      <div class="slider-card">
+        <div class="slider-header">
+          <div class="side-label old-accent">👴 100% Old Head</div>
+          <div class="slider-readout">
+            <span id="philosophy-label">50/50 Balanced Front Office</span>
+            <span class="slider-pct" id="slider-pct">50% Nerd</span>
+          </div>
+          <div class="side-label nerd-accent">🤓 100% Computer Nerd</div>
+        </div>
+
+        <input type="range" id="philosophy-slider" min="0" max="100" value="50" step="1" aria-label="Old Head to Computer Nerd Philosophy Slider" />
+
+        <div class="preset-row">
+          <button class="preset-btn" data-val="0">👴 1978 BBWAA Voter (0%)</button>
+          <button class="preset-btn" data-val="25">📻 Talk Radio Caller (25%)</button>
+          <button class="preset-btn active" data-val="50">🤝 Balanced GM (50%)</button>
+          <button class="preset-btn" data-val="75">💻 Modern Analytics (75%)</button>
+          <button class="preset-btn" data-val="100">🤓 Statcast Lab Rat (100%)</button>
+        </div>
+
+        <div class="top5-strip">
+          <div class="strip-title">LIVE TOP 5 UNDER YOUR PHILOSOPHY</div>
+          <div id="live-top5" class="top5-grid"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Scatter Plot -->
+    <section class="panel" id="scatter-section">
+      <div class="panel-head">
+        <div>
+          <h2>Old Head Score vs. Computer Nerd Score</h2>
+          <p class="panel-sub">Players above the diagonal line are loved more by Nerds; players below it are Old Head favorites. Click any dot to load them into the Showdown.</p>
+        </div>
+        <div class="segmented" id="scatter-filter">
+          <button class="seg-btn active" data-type="all">All Players</button>
+          <button class="seg-btn" data-type="hitter">Hitters</button>
+          <button class="seg-btn" data-type="pitcher">Pitchers</button>
+        </div>
+      </div>
+      <div class="quadrant-legend">
+        <span class="q-pill nerd">↖ Top-Left: Nerd Ball Darlings</span>
+        <span class="q-pill star">↗ Top-Right: Unanimous Superstars</span>
+        <span class="q-pill old">↘ Bottom-Right: Old Head Folk Heroes</span>
+        <span class="q-pill muted">↙ Bottom-Left: Replacement Level</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="scatterChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Biggest Disagreements -->
+    <section class="panel" id="disagreements-section">
+      <div class="panel-head">
+        <div>
+          <h2>Biggest Disagreements</h2>
+          <p class="panel-sub">Who sparks the loudest arguments between your uncle and a FanGraphs spreadsheet?</p>
+        </div>
+        <div class="segmented" id="disagree-filter">
+          <button class="seg-btn active" data-type="all">All</button>
+          <button class="seg-btn" data-type="hitter">Hitters</button>
+          <button class="seg-btn" data-type="pitcher">Pitchers</button>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="sub-panel old-border">
+          <h3 class="old-accent">👴 Old Heads Overrate (Negative Diff)</h3>
+          <div id="old-bias-list" class="bias-list"></div>
+        </div>
+        <div class="sub-panel nerd-border">
+          <h3 class="nerd-accent">🤓 Nerds Worship (Positive Diff)</h3>
+          <div id="nerd-bias-list" class="bias-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Head-to-Head Showdown -->
+    <section class="panel" id="showdown-section">
+      <div class="panel-head">
+        <div>
+          <h2>Head-to-Head Player Showdown</h2>
+          <p class="panel-sub">Pick any two players to see who wins under Old Head rules, Nerd rules, and your live slider blend.</p>
+        </div>
+        <div class="segmented" id="showdown-type">
+          <button class="seg-btn active" data-type="hitter">Hitters</button>
+          <button class="seg-btn" data-type="pitcher">Pitchers</button>
+        </div>
+      </div>
+      <div class="showdown-controls">
+        <select id="player-a-select" aria-label="Player A"></select>
+        <span class="vs-pill small">VS</span>
+        <select id="player-b-select" aria-label="Player B"></select>
+      </div>
+      <div id="showdown-result" class="showdown-result"></div>
+    </section>
+
+    <!-- Classic Debates -->
+    <section class="panel" id="classic-section">
+      <div class="panel-head">
+        <div>
+          <h2>Classic Debates Showcase (Verified Historical MLB Stats)</h2>
+          <p class="panel-sub">Famous MVP, Cy Young, and style-clash battles scored on the exact same Old Head vs. Computer Nerd engine.</p>
+        </div>
+      </div>
+      <div id="classic-grid" class="classic-grid"></div>
+    </section>
+
+    <!-- Full Leaderboard Table -->
+    <section class="panel" id="table-section">
+      <div class="panel-head">
+        <div>
+          <h2>Full 2026 MLB Leaderboard</h2>
+          <p class="panel-sub" id="table-count">Loading players...</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="search" id="search-input" placeholder="Search player or team (e.g. Alvarez, NYY, Skenes)..." />
+        <select id="type-filter">
+          <option value="all">Hitters &amp; Pitchers</option>
+          <option value="hitter">Hitters Only</option>
+          <option value="pitcher">Pitchers Only</option>
+        </select>
+        <select id="pos-filter">
+          <option value="all">All Positions</option>
+        </select>
+        <select id="archetype-filter">
+          <option value="all">All Archetypes</option>
+        </select>
+        <select id="sort-select">
+          <option value="blended">Sort: Live Slider Score</option>
+          <option value="old_head">Sort: Old Head Score</option>
+          <option value="nerd">Sort: Nerd Score</option>
+          <option value="diff_desc">Sort: Most Nerd-Favored</option>
+          <option value="diff_asc">Sort: Most Old-Head-Favored</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Pos</th>
+              <th>Live Score</th>
+              <th class="old-accent">Old Head</th>
+              <th class="nerd-accent">Nerd</th>
+              <th>Diff</th>
+              <th>Archetype</th>
+              <th>Key Stat Line</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Data sourced from the official <strong>MLB Stats API</strong> (<code>statsapi.mlb.com</code>) &amp;
+        <strong>Baseball Savant Statcast Leaderboards</strong> (<code>baseballsavant.mlb.com</code>).
+        Built by <a href="https://github.com/jackhiggins025/mlb-oldschool-vs-nerdball" target="_blank" rel="noopener">jackhiggins025/mlb-oldschool-vs-nerdball</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

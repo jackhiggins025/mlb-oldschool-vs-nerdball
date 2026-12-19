@@ -1,0 +1,9 @@
+[project]
+name = "mlb-oldschool-vs-nerdball"
+version = "1.0.0"
+description = "MLB Player True Value Calculator comparing Old People Way of Ball vs Computer Nerd Ball"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
